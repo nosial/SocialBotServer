@@ -1,4 +1,4 @@
-package net.nosial.socialbotserver;
+package net.nosial.social_bot_server;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
