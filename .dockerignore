@@ -1,0 +1,4 @@
+# The build needs nothing else, and no secret can end up in a layer
+*
+!pom.xml
+!src/main
