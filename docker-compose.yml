@@ -1,0 +1,54 @@
+name: social-bot-server-test
+
+x-mariadb: &mariadb
+  image: mariadb:11
+  environment:
+    MARIADB_DATABASE: socialbox
+    MARIADB_USER: socialbox
+    MARIADB_PASSWORD: socialbox
+    MARIADB_ROOT_PASSWORD: root
+  healthcheck:
+    test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+
+x-socialbox: &socialbox
+  image: social-bot-server-test
+  build: .
+  stop_grace_period: 45s
+  environment:
+    SB_CONFIG: /etc/socialbox/socialbox.yml
+    SB_FEDERATION_ALLOW_PRIVATE_ADDRESSES: "true"
+    SB_RATE_LIMITS_HANDSHAKES_PER_MINUTE: "100000"
+    JAVA_TOOL_OPTIONS: "-Xmx1g"
+
+services:
+  coffee-mariadb: *mariadb
+  teapot-mariadb: *mariadb
+
+  coffee-socialbox:
+    <<: *socialbox
+    depends_on:
+      coffee-mariadb:
+        condition: service_healthy
+    volumes:
+      - ./docker/test/coffee.yml:/etc/socialbox/socialbox.yml:ro
+    ports:
+      - "127.0.0.1:8186:80"
+
+  teapot-socialbox:
+    <<: *socialbox
+    depends_on:
+      teapot-mariadb:
+        condition: service_healthy
+    volumes:
+      - ./docker/test/teapot.yml:/etc/socialbox/socialbox.yml:ro
+    ports:
+      - "127.0.0.1:8187:80"
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.250.251.0/24
